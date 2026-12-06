@@ -19,8 +19,12 @@
           iv: Uint8Array.from(atob(blob.iv), c => c.charCodeAt(0)),
           tagLength: 128 },
         k,
-        Uint8Array.from(atob(blob.ct), c => c.charCodeAt(0))
-          .concat(Uint8Array.from(atob(blob.tag), c => c.charCodeAt(0))));
+        (function (ct, tag) {
+          const all = new Uint8Array(ct.length + tag.length);
+          all.set(ct, 0); all.set(tag, ct.length);
+          return all;
+        })(Uint8Array.from(atob(blob.ct), c => c.charCodeAt(0)),
+            Uint8Array.from(atob(blob.tag), c => c.charCodeAt(0))));
       out.textContent = new TextDecoder().decode(pt);
       out.className = 'kg-ok';
     } catch (e) {
