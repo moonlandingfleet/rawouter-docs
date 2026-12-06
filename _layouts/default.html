@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index,follow">
+  <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{{ page.description | default: site.description }}">
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  <link rel="alternate" type="text/plain" title="llms.txt" href="{{ '/llms.txt' | relative_url }}">
+  <script defer src="{{ '/site.js' | relative_url }}"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ '/' | relative_url }}">rawouter<span class="brand-sub">docs</span></a>
+    <nav class="topnav" aria-label="Site">
+      <a href="{{ '/' | relative_url }}">Home</a>
+      <a href="{{ '/quickstart.html' | relative_url }}">Quickstart</a>
+      <a href="{{ '/api.html' | relative_url }}">API</a>
+      <a href="{{ '/configuration.html' | relative_url }}">Config</a>
+      <a href="{{ '/local-development.html' | relative_url }}">Local dev</a>
+      <a href="{{ '/operations.html' | relative_url }}">Ops</a>
+      <a href="{{ '/providers-and-models.html' | relative_url }}">Providers</a>
+      <a href="{{ '/alwaysdata-provider-status.html' | relative_url }}">Status</a>
+      <a href="{{ '/live-runtime-and-providers.html' | relative_url }}">Runtime</a>
+      <a href="{{ '/llms.txt' | relative_url }}">llms.txt</a>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <article class="content">
+      {{ content }}
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <p>Private project, public docs · source: <a href="https://github.com/moonlandingfleet/rawouter">moonlandingfleet/rawouter</a>
+    · machine index: <a href="{{ '/llms.txt' | relative_url }}">llms.txt</a></p>
+  </footer>
+</body>
+</html>

@@ -27,3 +27,21 @@ given.
 | [Live runtime and providers](live-runtime-and-providers.html) | Dated runtime observations |
 
 Machine-readable index: [`/llms.txt`](llms.txt).
+
+## For LLM agents
+
+Fast path, in order:
+
+1. Fetch [`/llms.txt`](llms.txt) — machine index with one line per document.
+2. Fetch the linked pages as HTML — each has a stable `title:` in front
+   matter and h2 sections sized for section-level retrieval.
+3. Need config facts only → [configuration.html](configuration.html).
+   Need endpoints/headers/status codes → [api.html](api.html).
+   Need a first working request → [quickstart.html](quickstart.html).
+4. Base URL `https://rawouter.alwaysdata.net/v1`; auth
+   `Authorization: Bearer <key>` (key is locked behind the quickstart
+   passphrase widget); default model `"auto"`, or pin any id from
+   [providers-and-models](providers-and-models.html).
+
+Content is static HTML — JS only adds copy buttons, the page TOC, and the
+key-reveal widget; nothing required for reading.
