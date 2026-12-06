@@ -1,0 +1,29 @@
+# rawouter
+
+> Self-hosted, OpenAI-compatible LLM gateway. One endpoint sits between your
+> tools/agents and ~10 providers (NVIDIA NIM, OpenRouter, xKiro, Cohere, AMD,
+> Numes, TokenPlan, …); it classifies each request, applies a quality bar,
+> scores eligible nodes by adjusted price (list price + latency/TTFT/error/429
+> penalties), prefers free tiers, and fails over on upstream errors. Session
+> stickiness, exact cache, and per-request policies (minimal/low/medium/high/max/none).
+
+## Use it now
+
+- [Quickstart](quickstart.html): base URL, tenant API key, verified curl examples, policies, streaming, shim, error table.
+
+## Reference
+
+- [API reference](api.html): every endpoint, auth model, request/response headers, error codes, admin API.
+- [Configuration](configuration.html): all env vars (gateway/CLI/shim/provider keys), config/default.toml and config/supply-nodes.toml semantics, where secrets live.
+- [Providers and models](providers-and-models.html): per-provider catalog, quotas, caps, and which model ids are registered.
+- [README](https://github.com/moonlandingfleet/rawouter#readme): routing pipeline design (classify → gate → score → pick → proxy → bill), auto policies, failover, CLI, crate layout.
+
+## Run it yourself
+
+- [Local development](local-development.html): build, test, run locally; boot requirements (Postgres + Redis required, provider keys optional); known failure modes.
+
+## Operate it
+
+- [Operations](operations.html): Alwaysdata deploy procedure (CI artifact → swap → panel restart), rollback, log paths and grep patterns, Prometheus metrics, Neon/Upstash roles.
+- [Alwaysdata provider status](alwaysdata-provider-status.html): dated snapshot of live provider health and delivery status.
+- [Live runtime and providers](live-runtime-and-providers.html): dated runtime observations (node counts, picks, latencies).
