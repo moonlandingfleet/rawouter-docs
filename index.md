@@ -25,6 +25,7 @@ given.
 | [Providers and models](providers-and-models.html) | Provider catalog, quotas, caps |
 | [Alwaysdata provider status](alwaysdata-provider-status.html) | Dated live health snapshot |
 | [Live runtime and providers](live-runtime-and-providers.html) | Dated runtime observations |
+| [Agent integration](AGENTS.html) | Base URL, headers, policies, shim for coding agents |
 
 Machine-readable index: [`/llms.txt`](llms.txt).
 

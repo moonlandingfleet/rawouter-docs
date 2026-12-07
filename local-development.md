@@ -2,6 +2,7 @@
 layout: default
 title: Local development
 ---
+
 # Local development — build, test, run
 
 **Status:** verified on Windows 11 with Rust 1.94.0 on 2026-12-06.
@@ -36,9 +37,7 @@ parses `config/supply-nodes.toml` and scans the diff for committed secrets.
 ## Run the gateway locally
 
 ```powershell
-
 # 1. Databases (gateway hard-requires both at boot — it exits with
-
 #    "failed to connect to PostgreSQL / pool timed out" otherwise):
 docker compose up -d postgres redis
 
@@ -47,9 +46,7 @@ $env:NVIDIA_API_KEY = "nvapi-..."     # see docs/configuration.md for the full l
 
 # 3. Start:
 cargo run --bin rawouter-gateway
-
 #    Public API  http://localhost:8080
-
 #    Admin API   http://localhost:8081   (unauthenticated — loopback only)
 
 # 4. Create a tenant to get a key:

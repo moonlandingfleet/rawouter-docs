@@ -2,6 +2,7 @@
 layout: default
 title: Providers and models
 ---
+
 # rawouter providers and models
 
 Provider/model reference only. Runtime topology, endpoints and health checks are in [live-runtime-and-providers.md](live-runtime-and-providers.html). Snapshot caveat: node tables describe the **source worktree** `config/supply-nodes.toml` (**101 nodes as of 2026-12-06**); the live gateway serves **108 nodes** = those 101 + 7 admin/DB rows (1 Kilo + 6 OpenRouter `LIVE-DUP`). Rows marked `SOURCE-ONLY` are not deployed.

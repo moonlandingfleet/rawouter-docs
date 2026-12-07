@@ -2,6 +2,7 @@
 layout: default
 title: API reference
 ---
+
 # API reference
 
 **Status:** verified 2026-12-06 against source (`crates/rawouter-core/src/gateway.rs`)
@@ -28,9 +29,9 @@ body-shape-aware handler)
 | `POST /v1/chat` | OpenAI Chat Completions |
 | `POST /v1/chat/completions` | OpenAI Chat Completions |
 | `POST /v1/completions` | OpenAI Completions |
-| `POST /v1/responses` | OpenAI Responses (chat SSE frames translated to Responses events) |
-| `POST /v1/messages` | Anthropic Messages (translated) |
-| `POST /v1/embeddings` | Handled by the chat pipeline (classification routes embedding work) |
+| `POST /v1/responses` | OpenAI Responses (tools, `function_call`, `input_image`, incremental SSE) |
+| `POST /v1/messages` | Anthropic Messages (`max_tokens`, `stop_sequences`, `tools`/`tool_use`, incremental SSE) |
+| `POST /v1/embeddings` | Pass-through to nodes with `embeddings` capability / `kind = "embedding"`, or HTTP `501` JSON error |
 | `GET  /v1/models` | OpenAI-shaped inventory built from registered nodes |
 | `GET  /health` | `ok` — note: root path, **not** `/v1/health` |
 | `GET  /metrics` | Prometheus text exposition |
@@ -85,9 +86,11 @@ On streamed responses these headers are sent before the SSE body begins.
 | Status | When |
 |---|---|
 | `400` | Invalid policy alias; `policy=none` with `model:"auto"` |
-| `401` | Missing/invalid tenant key |
-| `402` | Paid tier, zero balance |
-| `429` | Tenant RPM/daily cap, or propagated upstream quota — `Retry-After` header attached |
+| `401` | Missing/invalid tenant key (or invalid `RAWOUTER_ADMIN_TOKEN` on `/admin/*`) |
+| `402` | Paid tier with zero balance, or tier `monthly_cost_limit` reached |
+| `422` | Vision input requested (`image_url` / `input_image` / `type: "image"`) when no eligible node supports `vision` |
+| `429` | Tenant RPM/daily cap, or all eligible upstreams at RPM/token limit (`Retry-After` from remaining TTL) |
+| `501` | `POST /v1/embeddings` when no embedding-capable node is configured |
 | `502` | All candidates failed (see `cause=` in `x-rawouter-routing`); failure classes: `rate_limited`, `context_overflow`, `content_policy`, `no_credit`, `server_error`, `generic` |
 
 ## Session stickiness
@@ -99,8 +102,8 @@ Conversations fingerprint to the same upstream for `session_ttl_secs`
 ## Admin API
 
 Bound separately from the public API (`gateway.admin_listen_addr`;
-locally `:8081`, on Alwaysdata `127.0.0.1:18081` inside the program's
-network namespace — loopback only). **Unauthenticated — never expose it.**
+code default `127.0.0.1:8081` — loopback only). When `RAWOUTER_ADMIN_TOKEN`
+is set, `/admin/*` endpoints require `Authorization: Bearer <RAWOUTER_ADMIN_TOKEN>`.
 
 | Method + path | Purpose |
 |---|---|

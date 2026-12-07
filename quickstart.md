@@ -128,9 +128,11 @@ through unchanged.
 | Status | Cause |
 |---|---|
 | 400 | Unknown policy alias, or `policy=none` with `model:"auto"` |
-| 401 | Missing/invalid bearer key |
-| 402 | Paid tier with zero balance (the `free` tier runs at zero) |
-| 429 | Upstream free-tier quota exhausted; `Retry-After` header propagated — retry or use another policy |
+| 401 | Missing/invalid bearer key (or invalid `RAWOUTER_ADMIN_TOKEN` on `/admin/*`) |
+| 402 | Paid tier with zero balance (the `free` tier runs at zero), or tier `monthly_cost_limit` reached |
+| 422 | Vision input requested when no eligible node supports `vision` |
+| 429 | Tenant RPM/daily cap, or all upstreams at RPM/token limit; `Retry-After` from remaining TTL |
+| 501 | `POST /v1/embeddings` when no embedding-capable node is configured |
 | 502 | Chosen upstream failed and no fallback succeeded — retry; check `x-rawouter-routing` `cause=` |
 
 ## See also

@@ -13,7 +13,8 @@
 
 ## Reference
 
-- [API reference](api.html): every endpoint, auth model, request/response headers, error codes, admin API.
+- [API reference](api.html)
+- [Agent integration](AGENTS.html): base URL, `x-rawouter-*` headers, session headers, policies, shim, `mock_response`.: every endpoint, auth model, request/response headers, error codes, admin API.
 - [Configuration](configuration.html): all env vars (gateway/CLI/shim/provider keys), config/default.toml and config/supply-nodes.toml semantics, where secrets live.
 - [Providers and models](providers-and-models.html): per-provider catalog, quotas, caps, and which model ids are registered.
 - [README](https://github.com/moonlandingfleet/rawouter#readme): routing pipeline design (classify → gate → score → pick → proxy → bill), auto policies, failover, CLI, crate layout.

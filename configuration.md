@@ -2,6 +2,7 @@
 layout: default
 title: Configuration
 ---
+
 # Configuration — env vars, config files, key locations
 
 **Status:** verified against source (`crates/rawouter-config/src/loader.rs`,
@@ -15,7 +16,8 @@ title: Configuration
 | Variable | Purpose | Default |
 |---|---|---|
 | `RAWOUTER_GATEWAY_LISTEN_ADDR` | Public API bind (`ip:port`, IPv6 bracketed) | `0.0.0.0:8080` from `config/default.toml` |
-| `RAWOUTER_ADMIN_LISTEN_ADDR` | Admin API bind | `0.0.0.0:8081` |
+| `RAWOUTER_ADMIN_LISTEN_ADDR` | Admin API bind | `127.0.0.1:8081` |
+| `RAWOUTER_ADMIN_TOKEN` | Optional bearer token gating `/admin/*` endpoints | (unset) |
 | `RAWOUTER_POSTGRES_URL` | Postgres DSN (**required at boot** — gateway exits with `pool timed out` if unreachable) | `postgres://rawouter:password@localhost:5432/rawouter` |
 | `RAWOUTER_REDIS_URL` | Redis DSN (**required at boot**) | `redis://localhost:6379` |
 | `RAWOUTER_ROUTING_STRATEGY` | `benchmark` \| `round_robin` \| `latency` \| `energy` | `benchmark` |
@@ -65,19 +67,21 @@ smaller node pool instead.
 
 Key sections (annotated full file in the repo):
 
-- `[gateway]` — `listen_addr`, `admin_listen_addr`, optional TLS cert/key
-- `[store]` — `postgres_url`, `redis_url` (overridden by the env vars above)
-- `[routing]` — strategy, health-check interval, circuit-breaker threshold,
+- `[gateway]` — `listen_addr` (`0.0.0.0:8080`), `admin_listen_addr` (`127.0.0.1:8081`), `allow_mock` (`false`), optional TLS cert/key
+- `[store]` — `postgres_url`, `redis_url`, `usage_retention_days` (`365`; daily cleanup of `usage_records`, `0` disables)
+- `[routing]` — `default_strategy`, `health_check_interval_secs`, `circuit_breaker_threshold`,
   `prefer_free_tier`, `free_tier_buffer_pct`, `max_latency_ms`,
   adjusted-price penalties (`ttft_penalty_per_second`,
   `latency_penalty_per_second`, `error_penalty`, `rate_limit_penalty`),
   exploration (`exploration_min_share`, `exploration_competitive_factor`),
-  resilience (`max_fallbacks`, `session_stickiness`, `session_ttl_secs`)
-- `[intelligence]` — prompt optimization, context pruning, **exact cache**
-  (`enable_exact_cache`; the `cache_similarity_threshold`/`embedding_model`
-  keys are reserved — no semantic cache implementation exists)
-- `[billing]` — accrual interval, currency label
-- `[[tiers]]` — per-tier RPM / daily-request / monthly-cost limits
+  resilience (`max_fallbacks`, `session_stickiness`, `session_ttl_secs`,
+  `retry_same_node_429` (`true`), `retry_after_cap_secs` (`30`)),
+  streaming (`stream_ttft_timeout_ms`, `stream_idle_timeout_ms`)
+- `[intelligence]` — `enable_prompt_optimization` (`false`), `enable_context_pruning` (`false`), **exact cache**
+  (`enable_exact_cache` (`true`); `cache_similarity_threshold`/`embedding_model` were removed in `improvements-1` with a startup warning if still present)
+- `[shadow]` — `enabled` (`false`), `sample_rate` (`0.05`), `max_concurrent` (`4`)
+- `[billing]` — `cost_accrual_interval_secs` (`60`), `currency` (`"energy_credits"`)
+- `[[tiers]]` — `name`, `rpm_limit`, `daily_request_limit`, `monthly_cost`, optional `monthly_cost_limit` (`402` at cap)
 
 ### `config/supply-nodes.toml` — the routable node pool (101 entries)
 
@@ -100,12 +104,15 @@ is_free_tier = true
 ```
 
 Recognised `capabilities`: `tools`, `vision`, `json_mode`, `reasoning`,
-`streaming`. Benchmark scores live in `data/benchmarks/model-cost-quality.json`
-keyed by exact upstream model id (unscored nodes can't clear quality bars —
-see README "Auto policies" for the current coverage caveat).
+`streaming`, `embeddings`. Optional node fields: `kind = "embedding"`,
+`tpm_limit` (tokens/min), `daily_token_limit` (tokens/day, e.g. `1000000`
+for xKiro), and `tags = ["coding", "reasoning"]` (soft domain bias + `provider.only`/`ignore` matching).
+Benchmark scores live in `data/benchmarks/model-cost-quality.json`
+keyed by exact upstream model id, blended with per-`(node, domain)` learned
+EWMA quality once sufficient samples accumulate.
 
-This file is **the** source of truth for what is routable; it is loaded at
-startup only (restart to pick up edits).
+`config/default.toml` is hot-reloaded on disk changes via the config watcher;
+`config/supply-nodes.toml` is loaded at startup (restart to pick up edits).
 
 ## Where secrets live (no secrets in this doc except the tenant key)
 

@@ -2,6 +2,7 @@
 layout: default
 title: Operations
 ---
+
 # Operations — Alwaysdata deployment, logs, monitoring
 
 **Status:** reflects the verified live deployment as of 2026-12-06.
@@ -32,7 +33,6 @@ title: Operations
 ## Deploy procedure (binary swap)
 
 ```bash
-
 # 1. Build from the deploy branch (GitHub Actions):
 gh workflow run build-linux-gateway.yml --ref router
 gh run watch                                  # artifact: rawouter-gateway
@@ -46,7 +46,6 @@ sha256sum /home/rawouter/apps/rawouter/config/supply-nodes.toml
 sha256sum <repo>/config/supply-nodes.toml
 
 # 4. Swap with rollback point, then restart in the panel:
-
 #    Alwaysdata panel → Sites & domains → rawouter → Restart
 cd /home/rawouter/apps/rawouter
 cp -p rawouter-gateway rawouter-gateway.prev
@@ -62,7 +61,6 @@ mv -f rawouter-gateway.new rawouter-gateway && chmod +x rawouter-gateway
 curl -s https://rawouter.alwaysdata.net/health                       # ok
 curl -s -o /dev/null -w '%{http_code}\n' \
   -H "Authorization: Bearer $KEY" https://rawouter.alwaysdata.net/v1/models   # 200 (old builds: 405)
-
 # chat + policy (both must be 200):
 curl -s -D - -o /dev/null -X POST https://rawouter.alwaysdata.net/v1/chat/completions \
   -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
@@ -121,7 +119,6 @@ cd /home/rawouter/apps/rawouter
 cp -p rawouter-gateway rawouter-gateway.bad      # keep the bad one for forensics
 cp -p rawouter-gateway.prev rawouter-gateway     # restore previous binary
 chmod +x rawouter-gateway
-
 # panel → Restart
 ```
 
@@ -129,5 +126,13 @@ chmod +x rawouter-gateway
 
 - Tenant keys: SHA-256 hashed at rest; the plaintext tenant key lives in
   `docs/quickstart.md` (this private repo) — rotate if exposure changes.
-- Admin API is unauthenticated and loopback-bound — never port-forward it.
-- No provider keys or DSNs are ever committed; CI scans pushes for secrets.
+- Admin listener defaults to loopback (`127.0.0.1:8081`); set `RAWOUTER_ADMIN_TOKEN`
+  to gate `/admin/*` with a dedicated bearer token.
+- Graceful shutdown: `Ctrl+C` / `SIGTERM` stops accepting on both listeners and
+  drains in-flight requests/streams for up to 15s.
+- Retention: `usage_records` is pruned daily according to `[store] usage_retention_days` (default `365`).
+- Backtesting: `rawouter backtest --outcomes <jsonl> [--policy X] [--bar Y]` replays
+  outcome logs offline through `rawouter-roi`.
+- Windows Git troubleshooting: if `git status` fails with an `fsmonitor` IPC error,
+  run `git config core.fsmonitor false`.
+- No provider keys or DSNs are ever committed; CI runs `gitleaks` on every push.

@@ -2,6 +2,7 @@
 layout: default
 title: Alwaysdata provider status
 ---
+
 # alwaysdata provider and model status
 
 Snapshot: 2026-12-05 16:15 ET. Probed from the alwaysdata host with the provider keys currently present in `/home/rawouter/apps/rawouter/env.sh`. A node counts as **available** when a minimal chat request (`max_tokens: 12`) returned HTTP 200 through the configured OpenAI-compatible endpoint. This is a live reachability check, not a quality or sustained-capacity benchmark. Text-only Gemini models are registered; audio, image, video and TTS models are not.
