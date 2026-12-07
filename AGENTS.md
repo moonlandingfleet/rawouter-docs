@@ -13,7 +13,7 @@ Audience: coding agents and harnesses (`zcode`, `opencode`, Claude Code, custom 
 
 ## Headers
 - `Authorization: Bearer rw_...` (required unless using the local shim).
-- `X-Rawouter-Policy`: `minimal` | `low` | `medium` | `high` | `max` | `none` (overrides `metadata.rawouter.policy`).
+- `X-Rawouter-Policy`: `minimal` \| `low` \| `medium` \| `high` \| `max` \| `none` (overrides `metadata.rawouter.policy`).
 - Session stickiness (keeps prompt caches warm): send `X-Rawouter-Session-Id`, `X-Session-Id`, `X-Conversation-Id`, `X-Thread-Id`, or `Thread-Id`.
 - Shim-forwarded metadata headers: `X-Rawouter-Agent-Id`, `X-Rawouter-Task-Id`, `X-Rawouter-Budget`, `X-Rawouter-Priority`.
 
